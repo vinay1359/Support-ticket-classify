@@ -17,13 +17,6 @@ services:
   backend:
     build: ./backend
     restart: unless-stopped
-    command: >
-      sh -c "
-        echo 'Waiting for db...' &&
-        until pg_isready -h db -U $$DB_USER -d $$DB_NAME; do sleep 1; done &&
-        python manage.py migrate --noinput &&
-        python manage.py runserver 0.0.0.0:8000
-      "
     environment:
       DJANGO_SETTINGS_MODULE: core.settings
       SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-prod}

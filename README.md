@@ -58,7 +58,7 @@ DEBUG=True
 
 ## LLM Choice
 
-The classify endpoint uses **Google Gemini** (`gemini-1.5-flash`) for automatic category and priority suggestions.
+The classify endpoint uses **Google Gemini** (`gemini-2.5-flash`) for automatic category and priority suggestions.
 
 Why this model:
 - Fast response time for `onBlur` UX
@@ -99,10 +99,10 @@ No Python-side counting loops are used for breakdown totals.
 ### Ticket form
 - Required title (max 200) with live character count
 - Required description
-- Category/priority suggested by LLM on description `onBlur`
-- Dropdowns disabled while classifying
+- Category/priority suggested by LLM when user clicks **Get AI Suggestion**
+- Manual category/priority selection is always available
 - Graceful fallback message when auto-suggest unavailable
-- Success clears form and refreshes list/stats without page reload
+- Success navigates to tickets list and refreshes list/stats
 
 ### Ticket list
 - Newest first
@@ -196,10 +196,18 @@ support-ticket/
 │  ├─ src/
 │  │  ├─ api.js
 │  │  ├─ App.jsx
-│  │  ├─ TicketForm.jsx
-│  │  ├─ TicketList.jsx
-│  │  ├─ TicketCard.jsx
-│  │  ├─ StatsDashboard.jsx
+│  │  ├─ components/
+│  │  │  ├─ FilterBar.jsx
+│  │  │  ├─ Footer.jsx
+│  │  │  ├─ Header.jsx
+│  │  │  ├─ StatsCard.jsx
+│  │  │  ├─ TicketCard.jsx
+│  │  │  └─ Toast.jsx
+│  │  ├─ pages/
+│  │  │  ├─ DashboardPage.jsx
+│  │  │  ├─ HomePage.jsx
+│  │  │  ├─ NewTicketPage.jsx
+│  │  │  └─ TicketsPage.jsx
 │  │  └─ index.jsx
 │  ├─ index.html
 │  ├─ vite.config.js
