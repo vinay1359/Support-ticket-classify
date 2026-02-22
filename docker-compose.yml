@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ticketsdb}
+      POSTGRES_USER: ${POSTGRES_USER:-ticketsuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ticketspassword}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ticketsuser} -d ${POSTGRES_DB:-ticketsdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    command: >
+      sh -c "
+        echo 'Waiting for db...' &&
+        until pg_isready -h db -U $$DB_USER -d $$DB_NAME; do sleep 1; done &&
+        python manage.py migrate --noinput &&
+        python manage.py runserver 0.0.0.0:8000
+      "
+    environment:
+      DJANGO_SETTINGS_MODULE: core.settings
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-prod}
+      DEBUG: "True"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-ticketsdb}
+      DB_USER: ${POSTGRES_USER:-ticketsuser}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-ticketspassword}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    stdin_open: true
+
+volumes:
+  postgres_data:
